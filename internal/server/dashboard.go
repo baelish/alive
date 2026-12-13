@@ -64,6 +64,15 @@ const infoPage = `
 const generic = `
 {{ define "head" }}
 <head>
+  <script>
+    /* Apply the box style before the first paint: ?boxes= wins, then the
+       choice saved in this browser (see the display menu). */
+    try {
+      var boxes = new URLSearchParams(location.search).get('boxes');
+      if (boxes !== 'filled' && boxes !== 'plain') boxes = localStorage.getItem('alive.boxStyle');
+      if (boxes === 'filled') document.documentElement.classList.add('filled-boxes');
+    } catch (e) {}
+  </script>
   <link rel='stylesheet' type='text/css' href='/static/standard.css'/>
 	<link rel='icon' type='image/svg+xml' href='/static/favicon.svg'/>
   <script src='/static/scripts.js'></script>
@@ -76,7 +85,16 @@ const generic = `
   <span class='status-center'><button class='message' type='button' aria-label='Live status. Double-click or press Enter to change the background color.'></button><p class='tooltip' id='tooltip' display="none"></p></span>
 	<div class='status-tools'>
 		<p class='lastUpdated'></p>
-		{{ if . }}<div class='filter-menu'>
+		{{ if . }}<div class='status-menus'>
+		<div id='display-menu' class='filter-menu'>
+			<button type='button' id='display-toggle' class='filter-toggle' aria-haspopup='true' aria-expanded='false' aria-controls='display-popover' aria-label='Display settings' title='Display settings (s)' aria-keyshortcuts='s'><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='3'></circle><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'></path></svg></button>
+			<div id='display-popover' class='filter-popover' role='group' aria-label='Display settings' hidden>
+				<p class='filter-heading'>Display</p>
+				<label class='setting-switch'><span>Coloured boxes</span><input type='checkbox' role='switch' id='filled-boxes' aria-keyshortcuts='c'></label>
+				<p class='filter-hint'>Fill each box with its status colour. Saved in this browser only. Press <kbd>c</kbd> while this menu is open to switch.</p>
+			</div>
+		</div>
+		<div id='filter-menu' class='filter-menu'>
 			<button type='button' id='filter-toggle' class='filter-toggle' aria-haspopup='true' aria-expanded='false' aria-controls='filter-popover' aria-label='Filter boxes' title='Filter boxes (/)' aria-keyshortcuts='/'><svg viewBox='0 0 24 24' aria-hidden='true'><line x1='21' y1='4' x2='14' y2='4'></line><line x1='10' y1='4' x2='3' y2='4'></line><line x1='21' y1='12' x2='12' y2='12'></line><line x1='8' y1='12' x2='3' y2='12'></line><line x1='21' y1='20' x2='16' y2='20'></line><line x1='12' y1='20' x2='3' y2='20'></line><line x1='14' y1='2' x2='14' y2='6'></line><line x1='8' y1='10' x2='8' y2='14'></line><line x1='16' y1='18' x2='16' y2='22'></line></svg><span class='filter-active-dot' aria-hidden='true'></span></button>
 			<div id='filter-popover' class='filter-popover' role='group' aria-label='Filter boxes' hidden>
 				<label class='filter-heading' for='filter-search'>Search</label>
@@ -93,6 +111,7 @@ const generic = `
 				<p class='filter-hint'>Click to show one status. Ctrl or Shift-click to combine.</p>
 				<button type='button' id='shortcuts-open' class='shortcuts-open' aria-keyshortcuts='?'>Keyboard shortcuts <kbd>?</kbd></button>
 			</div>
+		</div>
 		</div>
 		<dialog id='shortcuts-help' class='shortcuts-help' aria-labelledby='shortcuts-title'>
 			<div class='shortcuts-panel'>
@@ -113,9 +132,14 @@ const generic = `
 					<div><dt><kbd>Enter</kbd></dt><dd>Close the filter menu</dd></div>
 					<div><dt><kbd>Esc</kbd></dt><dd>Clear the search, then close the menu</dd></div>
 				</dl>
+				<h3>Display</h3>
+				<dl class='shortcuts-list'>
+					<div><dt><kbd>s</kbd></dt><dd>Open or close display settings</dd></div>
+					<div><dt><kbd>s</kbd> then <kbd>c</kbd></dt><dd>Switch coloured boxes on or off</dd></div>
+				</dl>
 				<h3>General</h3>
 				<dl class='shortcuts-list'>
-					<div><dt><kbd>Esc</kbd></dt><dd>Close the filter menu or box details</dd></div>
+					<div><dt><kbd>Esc</kbd></dt><dd>Close a menu or the box details</dd></div>
 					<div><dt><kbd>?</kbd></dt><dd>Show or hide this help</dd></div>
 				</dl>
 			</div>
