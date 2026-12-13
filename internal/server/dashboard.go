@@ -84,15 +84,42 @@ const generic = `
 				<p id='filter-search-hint' class='filter-hint filter-search-hint'>Words match box names. Use <code>name:</code>, <code>id:</code>, <code>message:</code> or an info label such as <code>team:</code> to be specific. Quote "two words".</p>
 				<p class='filter-heading'>Status</p>
 				<div class='filter-chips'>
-					<button type='button' class='filter-chip' data-status='all' aria-pressed='true' aria-keyshortcuts='l' title='Show all boxes (L)'>All</button>
-					<button type='button' class='filter-chip' data-status='green' aria-pressed='false' aria-keyshortcuts='g' title='Show green boxes (G)'><span class='filter-dot' aria-hidden='true'></span>Green<span class='filter-count'></span></button>
-					<button type='button' class='filter-chip' data-status='grey' aria-pressed='false' aria-keyshortcuts='e' title='Show grey boxes (E)'><span class='filter-dot' aria-hidden='true'></span>Grey<span class='filter-count'></span></button>
-					<button type='button' class='filter-chip' data-status='amber' aria-pressed='false' aria-keyshortcuts='a' title='Show amber boxes (A)'><span class='filter-dot' aria-hidden='true'></span>Amber<span class='filter-count'></span></button>
-					<button type='button' class='filter-chip' data-status='red' aria-pressed='false' aria-keyshortcuts='r' title='Show red boxes, including no update (R)'><span class='filter-dot' aria-hidden='true'></span>Red<span class='filter-count'></span></button>
+					<button type='button' class='filter-chip' data-status='all' aria-pressed='true' aria-keyshortcuts='l' title='Show all statuses (l)'>All</button>
+					<button type='button' class='filter-chip' data-status='green' aria-pressed='false' aria-keyshortcuts='g' title='Show green boxes (g)'><span class='filter-dot' aria-hidden='true'></span>Green<span class='filter-count'></span></button>
+					<button type='button' class='filter-chip' data-status='grey' aria-pressed='false' aria-keyshortcuts='e' title='Show grey boxes (e)'><span class='filter-dot' aria-hidden='true'></span>Grey<span class='filter-count'></span></button>
+					<button type='button' class='filter-chip' data-status='amber' aria-pressed='false' aria-keyshortcuts='a' title='Show amber boxes (a)'><span class='filter-dot' aria-hidden='true'></span>Amber<span class='filter-count'></span></button>
+					<button type='button' class='filter-chip' data-status='red' aria-pressed='false' aria-keyshortcuts='r' title='Show red boxes, including no update (r)'><span class='filter-dot' aria-hidden='true'></span>Red<span class='filter-count'></span></button>
 				</div>
 				<p class='filter-hint'>Click to show one status. Ctrl or Shift-click to combine.</p>
+				<button type='button' id='shortcuts-open' class='shortcuts-open' aria-keyshortcuts='?'>Keyboard shortcuts <kbd>?</kbd></button>
 			</div>
-		</div>{{ end }}
+		</div>
+		<dialog id='shortcuts-help' class='shortcuts-help' aria-labelledby='shortcuts-title'>
+			<div class='shortcuts-panel'>
+				<div class='shortcuts-header'>
+					<h2 id='shortcuts-title'>Keyboard shortcuts</h2>
+					<button type='button' class='shortcuts-close' aria-label='Close keyboard shortcuts'><svg viewBox='0 0 24 24' aria-hidden='true'><line x1='18' y1='6' x2='6' y2='18'></line><line x1='6' y1='6' x2='18' y2='18'></line></svg></button>
+				</div>
+				<h3>Filtering</h3>
+				<dl class='shortcuts-list'>
+					<div><dt><kbd>/</kbd></dt><dd>Search boxes</dd></div>
+					<div><dt><kbd>g</kbd> <kbd>e</kbd> <kbd>a</kbd> <kbd>r</kbd></dt><dd>Show only green, grey, amber or red boxes</dd></div>
+					<div><dt><kbd>Shift</kbd> + <kbd>g</kbd> <kbd>e</kbd> <kbd>a</kbd> <kbd>r</kbd></dt><dd>Add or remove a status</dd></div>
+					<div><dt><kbd>l</kbd></dt><dd>Show all statuses</dd></div>
+					<div><dt><kbd>c</kbd></dt><dd>Clear all filters (statuses and search)</dd></div>
+				</dl>
+				<h3>In the search box</h3>
+				<dl class='shortcuts-list'>
+					<div><dt><kbd>Enter</kbd></dt><dd>Close the filter menu</dd></div>
+					<div><dt><kbd>Esc</kbd></dt><dd>Clear the search, then close the menu</dd></div>
+				</dl>
+				<h3>General</h3>
+				<dl class='shortcuts-list'>
+					<div><dt><kbd>Esc</kbd></dt><dd>Close the filter menu or box details</dd></div>
+					<div><dt><kbd>?</kbd></dt><dd>Show or hide this help</dd></div>
+				</dl>
+			</div>
+		</dialog>{{ end }}
 	</div>
 </div>
 {{ end }}`

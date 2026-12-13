@@ -53,8 +53,10 @@ labels called `name`, `id` or `message` cannot be searched. The search is kept
 in the address (`/?q=team:platform`) so a filtered view can be bookmarked.
 Press Enter to close the menu, Escape to clear the search.
 
-Status shortcuts, when the search box is not focused: `G`, `E` (grey), `A`,
-`R` show one status, Shift adds or removes one, `L` shows all.
+Shortcuts, when the search box is not focused: `g`, `e` (grey), `a` and `r`
+show one status, Shift adds or removes one, `l` shows all statuses and `c`
+clears every filter, search included. Press `?` (or use the link at the foot
+of the filter menu) for a list of every shortcut.
 
 ## Running
 
