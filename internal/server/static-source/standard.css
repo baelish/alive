@@ -334,7 +334,7 @@ div#status-bar .lastUpdated {
     overflow-wrap: anywhere;
 }
 
-/* status filter menu (cog in the status bar) */
+/* status filter menu (sliders icon in the status bar) */
 div#status-bar {
     overflow: visible;
 }
@@ -383,7 +383,7 @@ div#status-bar {
     outline-offset: 2px;
 }
 
-/* shown on the cog while some statuses are hidden */
+/* shown on the filter icon while some statuses are hidden */
 .filter-active-dot {
     background: var(--text-primary);
     border-radius: 50%;
