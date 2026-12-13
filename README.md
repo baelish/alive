@@ -67,6 +67,12 @@ dark mode preference, and is light when there is none; Light or Dark override
 it. Add `?theme=light`, `?theme=dark` or `?theme=auto` to the address to
 override the saved choice.
 
+**Status signs** (on by default) mark amber, red and grey boxes with a shape
+and symbol in the bottom-right corner (! in a triangle, a cross in a diamond,
+? in a ring; dots show just the symbol), so status does not rely on colour
+alone, which helps colour-blind viewers. Green boxes carry none. Add
+`?signs=on` or `?signs=off` to the address to override the saved choice.
+
 **Coloured boxes** fills each box with its status colour instead of only the
 bar at the top, and the status bar with its connection state (green while
 live, red when disconnected).
@@ -74,8 +80,9 @@ The choice is saved in the browser's local storage (no cookie, and nothing is
 sent to the server), so it lasts across visits on that browser. To set it for
 a shared screen without touching its storage, add `?boxes=filled` or
 `?boxes=plain` to the address; that overrides the saved choice. With the menu
-open, `t` changes the theme (`s` then `t`) and `c` switches coloured boxes on
-or off (`s` then `c`); with it closed, `c` clears the filters.
+open, `t` changes the theme (`s` then `t`), `c` switches coloured boxes on
+or off (`s` then `c`) and `i` switches status signs (`s` then `i`); with it
+closed, `c` clears the filters.
 
 ## Running
 

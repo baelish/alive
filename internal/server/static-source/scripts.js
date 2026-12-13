@@ -14,6 +14,7 @@ const Dashboard = (function() {
   // Read before the first paint by the inline script in the page head.
   const BOX_STYLE_STORAGE_KEY = "alive.boxStyle";
   const THEME_STORAGE_KEY = "alive.theme";
+  const SIGNS_STORAGE_KEY = "alive.statusSigns";
   const THEMES = ["auto", "light", "dark"];
   const STATUS_MENUS = ["display", "filter"];
   const SEARCH_DEBOUNCE = 120;
@@ -391,12 +392,31 @@ const Dashboard = (function() {
     }
   }
 
+  // Status signs (on by default): a shape and symbol on amber, red and grey
+  // boxes. Saved in this browser; ?signs=on or ?signs=off overrides that.
+  function setStatusSigns(on) {
+    const value = on ? "on" : "off";
+    document.documentElement.classList.toggle("status-signs", on);
+    try {
+      localStorage.setItem(SIGNS_STORAGE_KEY, value);
+    } catch (error) {
+      // The choice still applies until the page is reloaded.
+    }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("signs")) {
+      url.searchParams.set("signs", value);
+      history.replaceState(history.state, "", url);
+    }
+  }
+
   // s opens the display menu with the switch focused (so Space also flips it).
   function toggleDisplayMenu() {
     const open = !menuOpen("display");
     setMenuOpen("display", open);
-    const filledBoxes = document.getElementById("filled-boxes");
-    if (open && filledBoxes) filledBoxes.focus();
+    // Focus the panel, not a control, so no focus ring shows until Tab is
+    // pressed; the letter keys work from here.
+    const popover = document.getElementById("display-popover");
+    if (open && popover) popover.focus();
   }
 
   // Coloured boxes: fill each tile with its status colour. Saved in this
@@ -510,6 +530,12 @@ const Dashboard = (function() {
       button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
     });
 
+    const statusSigns = document.getElementById("status-signs");
+    if (statusSigns) {
+      statusSigns.checked = document.documentElement.classList.contains("status-signs");
+      statusSigns.addEventListener("change", () => setStatusSigns(statusSigns.checked));
+    }
+
     const filledBoxes = document.getElementById("filled-boxes");
     if (filledBoxes) {
       filledBoxes.checked = document.documentElement.classList.contains("filled-boxes");
@@ -580,6 +606,11 @@ const Dashboard = (function() {
       } else if (key === "t" && menuOpen("display")) {
         event.preventDefault();
         setTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]);
+        return;
+      } else if (key === "i" && menuOpen("display")) {
+        event.preventDefault();
+        const statusSigns = document.getElementById("status-signs");
+        if (statusSigns) statusSigns.click();
         return;
       } else if (key === "c" && menuOpen("display")) {
         // In the display menu c switches coloured boxes; elsewhere it clears filters.
