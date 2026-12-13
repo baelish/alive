@@ -81,7 +81,7 @@ func TestDashboardTilesCarrySearchData(t *testing.T) {
 	if strings.Contains(body, "<b>ops</b>") || strings.Contains(body, "<again>") {
 		t.Errorf("dashboard HTML contains unescaped box data")
 	}
-	for _, want := range []string{"id='filter-search'", "id='shortcuts-help'", "id='shortcuts-open'"} {
+	for _, want := range []string{"id='filter-search'", "id='shortcuts-help'", "id='shortcuts-open'", "id='display-toggle'", "id='filled-boxes'", "localStorage.getItem('alive.boxStyle')"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("dashboard does not contain %q", want)
 		}

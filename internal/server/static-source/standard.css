@@ -339,6 +339,12 @@ div#status-bar {
     overflow: visible;
 }
 
+.status-menus {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
+}
+
 .filter-menu {
     flex-shrink: 0;
     position: relative;
@@ -650,6 +656,55 @@ kbd {
 
 .shortcuts-list dd {
     margin: 0;
+}
+
+/* on/off switch in the display menu */
+.setting-switch {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.setting-switch input {
+    appearance: none;
+    background: var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    height: 20px;
+    margin: 0;
+    position: relative;
+    transition: background-color 180ms ease;
+    width: 36px;
+}
+
+.setting-switch input::after {
+    background: var(--surface-white);
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+    content: "";
+    height: 16px;
+    left: 2px;
+    position: absolute;
+    top: 2px;
+    transition: transform 180ms ease;
+    width: 16px;
+}
+
+.setting-switch input:checked {
+    background: var(--text-primary);
+}
+
+.setting-switch input:checked::after {
+    transform: translateX(16px);
+}
+
+.setting-switch input:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
 }
 
 .filter-search-hint code {
@@ -1017,6 +1072,72 @@ body.drawer-open #big-box {
 .box.selected .message,
 .box.selected .lastUpdated {
     color: #FFFFFF;
+}
+
+/* Coloured boxes (display menu): every tile filled with its status colour,
+   as a selected tile is; hover darkens it and selection keeps its black
+   border. Only grid tiles: the status bar also has the box class. */
+.filled-boxes #boxes-grid > .box {
+    background: var(--status-main);
+    border-color: var(--status-main);
+    color: #FFFFFF;
+}
+
+.filled-boxes #boxes-grid > .box .stat-value {
+    color: #FFFFFF;
+}
+
+.filled-boxes #boxes-grid > .box:hover {
+    background: var(--status-dark);
+    border-color: var(--status-dark);
+}
+
+.filled-boxes #boxes-grid > .box.selected {
+    border-color: #000000;
+}
+
+/* Coloured boxes also fill the status bar with its own status: green while
+   live, red when disconnected, grey until the first keepalive. Its menus and
+   help keep their dark text. */
+.filled-boxes div#status-bar {
+    background: var(--status-main, var(--unknown));
+    border-color: var(--status-main, var(--unknown));
+    color: #FFFFFF;
+}
+
+.filled-boxes div#status-bar .message,
+.filled-boxes div#status-bar.stale .message,
+.filled-boxes div#status-bar .lastUpdated,
+.filled-boxes div#status-bar .status-center .tooltip,
+.filled-boxes div#status-bar .filter-toggle,
+.filled-boxes div#status-bar .filter-toggle:hover,
+.filled-boxes div#status-bar .filter-toggle[aria-expanded="true"],
+.filled-boxes div#status-bar .filter-toggle.filtering {
+    color: #FFFFFF;
+}
+
+.filled-boxes div#status-bar .message::before,
+.filled-boxes div#status-bar.stale .message::before {
+    background: #FFFFFF;
+}
+
+.filled-boxes div#status-bar .filter-toggle:hover,
+.filled-boxes div#status-bar .filter-toggle[aria-expanded="true"],
+.filled-boxes div#status-bar .filter-toggle.filtering {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.filled-boxes div#status-bar .filter-toggle:focus-visible {
+    outline-color: #FFFFFF;
+}
+
+.filled-boxes div#status-bar .filter-active-dot {
+    background: #FFFFFF;
+    box-shadow: 0 0 0 2px var(--status-main, var(--unknown));
+}
+
+.filled-boxes div#status-bar .filter-popover {
+    color: var(--text-primary);
 }
 
 .drawer-header {
