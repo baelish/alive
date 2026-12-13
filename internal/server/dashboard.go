@@ -65,7 +65,7 @@ const generic = `
 {{ define "head" }}
 <head>
   <script>
-    /* Apply display settings before the first paint: ?boxes= and ?theme=
+    /* Apply display settings before the first paint: ?boxes=, ?theme= and ?signs=
        win, then the choices saved in this browser (see the display menu).
        With no theme chosen the browser's preference decides (light if none). */
     try {
@@ -76,6 +76,9 @@ const generic = `
       var theme = params.get('theme');
       if (theme !== 'auto' && theme !== 'light' && theme !== 'dark') theme = localStorage.getItem('alive.theme');
       if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+      var signs = params.get('signs');
+      if (signs !== 'on' && signs !== 'off') signs = localStorage.getItem('alive.statusSigns');
+      if (signs !== 'off') document.documentElement.classList.add('status-signs');
     } catch (e) {}
   </script>
   <link rel='stylesheet' type='text/css' href='/static/standard.css'/>
@@ -93,15 +96,16 @@ const generic = `
 		{{ if . }}<div class='status-menus'>
 		<div id='display-menu' class='filter-menu'>
 			<button type='button' id='display-toggle' class='filter-toggle' aria-haspopup='true' aria-expanded='false' aria-controls='display-popover' aria-label='Display settings' title='Display settings (s)' aria-keyshortcuts='s'><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='3'></circle><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'></path></svg></button>
-			<div id='display-popover' class='filter-popover' role='group' aria-label='Display settings' hidden>
+			<div id='display-popover' class='filter-popover' role='group' aria-label='Display settings' tabindex='-1' hidden>
 				<p class='filter-heading'>Display</p>
-				<div class='setting-row'><span id='theme-label'>Theme</span><div class='filter-chips' role='group' aria-labelledby='theme-label'>
+				<div class='setting-row'><span class='setting-label'><span id='theme-label'>Theme</span> <kbd aria-hidden='true'>t</kbd></span><div class='filter-chips' role='group' aria-labelledby='theme-label'>
 					<button type='button' class='filter-chip theme-choice' data-theme-choice='auto' aria-pressed='true' title='Follow the browser (light if it has no preference)'>Auto</button>
 					<button type='button' class='filter-chip theme-choice' data-theme-choice='light' aria-pressed='false'>Light</button>
 					<button type='button' class='filter-chip theme-choice' data-theme-choice='dark' aria-pressed='false'>Dark</button>
 				</div></div>
-				<label class='setting-switch'><span>Coloured boxes</span><input type='checkbox' role='switch' id='filled-boxes' aria-keyshortcuts='c'></label>
-				<p class='filter-hint'>Fill each box with its status colour. Settings are saved in this browser only. With this menu open, <kbd>t</kbd> changes the theme and <kbd>c</kbd> switches coloured boxes.</p>
+				<label class='setting-switch' title='Fill each box with its status colour'><span class='setting-label'>Coloured boxes <kbd aria-hidden='true'>c</kbd></span><input type='checkbox' role='switch' id='filled-boxes' aria-keyshortcuts='c'></label>
+				<label class='setting-switch' title='Mark amber, red and grey boxes with a shape and symbol, so status does not rely on colour alone'><span class='setting-label'>Status signs <kbd aria-hidden='true'>i</kbd></span><input type='checkbox' role='switch' id='status-signs' aria-keyshortcuts='i'></label>
+				<p class='filter-hint'>Keys work while this menu is open. Settings are saved in this browser only.</p>
 			</div>
 		</div>
 		<div id='filter-menu' class='filter-menu'>
@@ -147,6 +151,7 @@ const generic = `
 					<div><dt><kbd>s</kbd></dt><dd>Open or close display settings</dd></div>
 					<div><dt><kbd>s</kbd> then <kbd>t</kbd></dt><dd>Change theme (auto, light, dark)</dd></div>
 					<div><dt><kbd>s</kbd> then <kbd>c</kbd></dt><dd>Switch coloured boxes on or off</dd></div>
+					<div><dt><kbd>s</kbd> then <kbd>i</kbd></dt><dd>Switch status signs on or off</dd></div>
 				</dl>
 				<h3>General</h3>
 				<dl class='shortcuts-list'>

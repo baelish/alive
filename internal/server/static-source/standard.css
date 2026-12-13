@@ -747,6 +747,11 @@ kbd {
     font-size: 14px;
     gap: 12px;
     justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.setting-switch + .filter-hint {
+    margin-top: 2px;
 }
 
 .setting-switch input {
@@ -795,6 +800,18 @@ kbd {
     gap: 12px;
     justify-content: space-between;
     margin-bottom: 12px;
+}
+
+#display-popover:focus {
+    outline: none;
+}
+
+.setting-label kbd {
+    font-size: 10px;
+    margin-left: 4px;
+    min-width: 1.4em;
+    padding: 1px 4px;
+    vertical-align: 1px;
 }
 
 .setting-row .filter-chips {
@@ -1634,3 +1651,92 @@ p.expireAfter {
     margin-top: 0px;
     margin-bottom: 0px;
 }
+
+/* Status signs (display menu, on by default): amber, red and grey tiles
+   carry a shape-and-symbol sign in the bottom-right corner, green none, so
+   status does not rely on colour alone. Dots show only the symbol. Drawn by
+   CSS from the tile's status class: no extra elements, and the sign follows
+   status changes. */
+:root {
+  --sign-amber: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.8 23 21.8H1z%22 fill=%22%23FB923C%22 stroke=%22%23FB923C%22 stroke-width=%221.2%22 stroke-linejoin=%22round%22/%3E%3Cline x1=%2212%22 y1=%229.2%22 x2=%2212%22 y2=%2214.6%22 stroke=%22%231F2937%22 stroke-width=%222.8%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2218.6%22 r=%221.6%22 fill=%22%231F2937%22/%3E%3C/svg%3E");
+  --sign-red: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 .6 23.4 12 12 23.4.6 12z%22 fill=%22%23D11A4F%22/%3E%3Cpath d=%22M8.3 8.3l7.4 7.4M15.7 8.3l-7.4 7.4%22 stroke=%22%23fff%22 stroke-width=%222.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
+  --sign-grey: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229.8%22 fill=%22none%22 stroke=%22%2364748B%22 stroke-width=%222.8%22/%3E%3Cpath d=%22M9.3 9.5a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8%22 fill=%22none%22 stroke=%22%2364748B%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2217.5%22 r=%221.5%22 fill=%22%2364748B%22/%3E%3C/svg%3E");
+  --sign-amber-on-colour: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 1.8 23 21.8H1z%22 fill=%22%23fff%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linejoin=%22round%22/%3E%3Cline x1=%2212%22 y1=%229.2%22 x2=%2212%22 y2=%2214.6%22 stroke=%22%231F2937%22 stroke-width=%222.8%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2218.6%22 r=%221.6%22 fill=%22%231F2937%22/%3E%3C/svg%3E");
+  --sign-red-on-colour: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 .6 23.4 12 12 23.4.6 12z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M8.3 8.3l7.4 7.4M15.7 8.3l-7.4 7.4%22 stroke=%22%23D11A4F%22 stroke-width=%222.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
+  --sign-grey-on-colour: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229.8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.8%22/%3E%3Cpath d=%22M9.3 9.5a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2217.5%22 r=%221.5%22 fill=%22%23fff%22/%3E%3C/svg%3E");
+  --sign-dot-amber: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cline x1=%2212%22 y1=%225%22 x2=%2212%22 y2=%2214%22 stroke=%22%231F2937%22 stroke-width=%223.6%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2219.4%22 r=%222.2%22 fill=%22%231F2937%22/%3E%3C/svg%3E");
+  --sign-dot-red: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6.5 6.5l11 11M17.5 6.5l-11 11%22 stroke=%22%23fff%22 stroke-width=%223.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
+  --sign-dot-grey: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M8 8.6a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.4%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2219.6%22 r=%222.1%22 fill=%22%23fff%22/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sign-grey: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229.8%22 fill=%22none%22 stroke=%22%2394A3B8%22 stroke-width=%222.8%22/%3E%3Cpath d=%22M9.3 9.5a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8%22 fill=%22none%22 stroke=%22%2394A3B8%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2217.5%22 r=%221.5%22 fill=%22%2394A3B8%22/%3E%3C/svg%3E");
+  }
+}
+
+:root[data-theme="dark"] {
+  --sign-grey: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229.8%22 fill=%22none%22 stroke=%22%2394A3B8%22 stroke-width=%222.8%22/%3E%3Cpath d=%22M9.3 9.5a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8%22 fill=%22none%22 stroke=%22%2394A3B8%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2217.5%22 r=%221.5%22 fill=%22%2394A3B8%22/%3E%3C/svg%3E");
+}
+
+.status-signs #boxes-grid > .box:is(.amber, .red, .noUpdate, .grey)::after {
+    background: var(--sign) center / contain no-repeat;
+    bottom: 5px;
+    content: "";
+    height: 18px;
+    pointer-events: none;
+    position: absolute;
+    right: 5px;
+    width: 18px;
+}
+
+.status-signs #boxes-grid > .box.amber { --sign: var(--sign-amber); }
+.status-signs #boxes-grid > .box:is(.red, .noUpdate) { --sign: var(--sign-red); }
+.status-signs #boxes-grid > .box.grey { --sign: var(--sign-grey); }
+.status-signs:is(.filled-boxes) #boxes-grid > .box.amber,
+.status-signs #boxes-grid > .box.selected.amber { --sign: var(--sign-amber-on-colour); }
+.status-signs:is(.filled-boxes) #boxes-grid > .box:is(.red, .noUpdate),
+.status-signs #boxes-grid > .box.selected:is(.red, .noUpdate) { --sign: var(--sign-red-on-colour); }
+.status-signs:is(.filled-boxes) #boxes-grid > .box.grey,
+.status-signs #boxes-grid > .box.selected.grey { --sign: var(--sign-grey-on-colour); }
+@media (hover: hover) {
+  .status-signs #boxes-grid > .box.amber:hover { --sign: var(--sign-amber-on-colour); }
+  .status-signs #boxes-grid > .box:is(.red, .noUpdate):hover { --sign: var(--sign-red-on-colour); }
+  .status-signs #boxes-grid > .box.grey:hover { --sign: var(--sign-grey-on-colour); }
+}
+
+.status-signs #boxes-grid > .box:is(.small, .dsmall)::after {
+    bottom: 3px;
+    height: 13px;
+    right: 3px;
+    width: 13px;
+}
+
+.status-signs #boxes-grid > .box:is(.micro, .dmicro)::after {
+    bottom: 2px;
+    height: 11px;
+    right: 2px;
+    width: 11px;
+}
+
+.status-signs #boxes-grid > .box:is(.large, .dlarge, .xlarge)::after {
+    bottom: 7px;
+    height: 24px;
+    right: 7px;
+    width: 24px;
+}
+
+/* dots: the symbol alone, filling the dot */
+.status-signs #boxes-grid > .dot.box:is(.amber, .red, .noUpdate, .grey)::after {
+    bottom: 0;
+    height: auto;
+    left: 0;
+    right: 0;
+    top: 0;
+    width: auto;
+}
+
+.status-signs #boxes-grid > .dot.box.amber { --sign: var(--sign-dot-amber); }
+.status-signs #boxes-grid > .dot.box:is(.red, .noUpdate) { --sign: var(--sign-dot-red); }
+.status-signs #boxes-grid > .dot.box.grey { --sign: var(--sign-dot-grey); }
+
