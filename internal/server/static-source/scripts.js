@@ -13,6 +13,8 @@ const Dashboard = (function() {
   const SEARCH_STORAGE_KEY = "alive.search";
   // Read before the first paint by the inline script in the page head.
   const BOX_STYLE_STORAGE_KEY = "alive.boxStyle";
+  const THEME_STORAGE_KEY = "alive.theme";
+  const THEMES = ["auto", "light", "dark"];
   const STATUS_MENUS = ["display", "filter"];
   const SEARCH_DEBOUNCE = 120;
   // Search fields that are not info labels; any other "key:" is an info label.
@@ -360,6 +362,35 @@ const Dashboard = (function() {
     return open.length > 0;
   }
 
+  function currentTheme() {
+    const theme = document.documentElement.getAttribute("data-theme");
+    return THEMES.includes(theme) ? theme : "auto";
+  }
+
+  // Theme: auto follows the browser (light when it has no preference); light
+  // or dark override it. Saved in this browser; ?theme= overrides that.
+  function setTheme(theme) {
+    if (!THEMES.includes(theme)) theme = "auto";
+    if (theme === "auto") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+    document.querySelectorAll(".theme-choice").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+    });
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      // The theme still applies until the page is reloaded.
+    }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("theme")) {
+      url.searchParams.set("theme", theme);
+      history.replaceState(history.state, "", url);
+    }
+  }
+
   // s opens the display menu with the switch focused (so Space also flips it).
   function toggleDisplayMenu() {
     const open = !menuOpen("display");
@@ -400,7 +431,8 @@ const Dashboard = (function() {
       const changeBackground = () => {
         const hue = rainbow[backgroundAccent];
         backgroundAccent = (backgroundAccent + 1) % rainbow.length;
-        document.documentElement.style.setProperty("--page-bg", `hsl(${hue} 35% 90%)`);
+        document.documentElement.style.setProperty("--page-accent-hue", String(hue));
+        document.documentElement.classList.add("page-accent");
       };
       liveStatus.addEventListener("click", changeBackground);
     }
@@ -450,7 +482,8 @@ const Dashboard = (function() {
       });
     }
 
-    document.querySelectorAll(".filter-chip").forEach(button => {
+    // Status chips only: the theme buttons share the chip look.
+    document.querySelectorAll(".filter-chip[data-status]").forEach(button => {
       button.addEventListener("click", event => {
         const status = button.dataset.status;
         if (status === "all") {
@@ -470,6 +503,11 @@ const Dashboard = (function() {
       STATUS_MENUS.forEach(name => {
         if (menuOpen(name) && !event.target.closest(`#${name}-menu`)) setMenuOpen(name, false);
       });
+    });
+
+    document.querySelectorAll(".theme-choice").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === currentTheme()));
+      button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
     });
 
     const filledBoxes = document.getElementById("filled-boxes");
@@ -538,6 +576,10 @@ const Dashboard = (function() {
       } else if (key === "s") {
         event.preventDefault();
         toggleDisplayMenu();
+        return;
+      } else if (key === "t" && menuOpen("display")) {
+        event.preventDefault();
+        setTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]);
         return;
       } else if (key === "c" && menuOpen("display")) {
         // In the display menu c switches coloured boxes; elsewhere it clears filters.
