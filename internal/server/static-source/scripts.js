@@ -10,6 +10,10 @@ const Dashboard = (function() {
   const DRAWER_REOPEN_TIMEOUT = 1000;
   const STATUS_FILTER_STORAGE_KEY = "alive.statusFilters";
   const statusFilters = { green: true, grey: true, amber: true, red: true };
+  const SEARCH_STORAGE_KEY = "alive.search";
+  const SEARCH_DEBOUNCE = 120;
+  // Search fields that are not info labels; any other "key:" is an info label.
+  const SEARCH_FIELDS = ["name", "id", "message"];
 
   // Cached DOM references
   const elements = {
@@ -38,6 +42,11 @@ const Dashboard = (function() {
   let drawerMissedEvents = false;
   let lastKa;
   let ka;
+  let searchQuery = "";
+  let searchTerms = [];
+  let searchTimer = null;
+  // Parsed data-info of each tile, so a search does not re-parse it every keystroke.
+  const infoCache = new WeakMap();
 
   // Reload if re-visiting using back/forward buttons
   if (
@@ -174,17 +183,7 @@ const Dashboard = (function() {
     const allChip = document.querySelector('.filter-chip[data-status="all"]');
     if (allChip) allChip.setAttribute("aria-pressed", String(!filtering));
 
-    const toggle = document.getElementById("filter-toggle");
-    if (toggle) {
-      toggle.classList.toggle("filtering", filtering);
-      const shown = Object.keys(statusFilters).filter(s => statusFilters[s]);
-      const label = filtering
-        ? `Filter boxes by status (showing ${shown.join(", ")})`
-        : "Filter boxes by status";
-      toggle.title = label;
-      toggle.setAttribute("aria-label", label);
-    }
-
+    updateFilterIndicator();
     closeFilteredDrawer();
     try {
       sessionStorage.setItem(STATUS_FILTER_STORAGE_KEY, JSON.stringify(statusFilters));
@@ -193,15 +192,122 @@ const Dashboard = (function() {
     }
   }
 
+  // The dot on the filter button and its label say what is being hidden.
+  function updateFilterIndicator() {
+    const toggle = document.getElementById("filter-toggle");
+    if (!toggle) return;
+    const parts = [];
+    if (isFiltering()) {
+      parts.push(`showing ${Object.keys(statusFilters).filter(s => statusFilters[s]).join(", ")}`);
+    }
+    if (searchTerms.length > 0) parts.push(`matching "${searchQuery.trim()}"`);
+    toggle.classList.toggle("filtering", parts.length > 0);
+    const label = parts.length > 0 ? `Filter boxes (${parts.join("; ")})` : "Filter boxes";
+    toggle.title = `${label} (/)`;
+    toggle.setAttribute("aria-label", label);
+  }
+
+  // Split a search into terms. A term is a word or "quoted words", optionally
+  // prefixed with a field: name:, id:, message: or an info label such as team:.
+  function parseSearch(query) {
+    const terms = [];
+    const pattern = /([^\s:"]+):(?:"([^"]*)"?|(\S*))|"([^"]*)"?|(\S+)/g;
+    let match;
+    while ((match = pattern.exec(query)) !== null) {
+      if (match[1] !== undefined) {
+        const key = match[1].toLowerCase();
+        const value = (match[2] !== undefined ? match[2] : match[3]).toLowerCase();
+        terms.push({ field: SEARCH_FIELDS.includes(key) ? key : "info", key, value });
+      } else {
+        const value = (match[4] !== undefined ? match[4] : match[5]).toLowerCase();
+        if (value !== "") terms.push({ field: "name", value });
+      }
+    }
+    return terms;
+  }
+
+  function boxInfo(box) {
+    const raw = box.dataset.info || "";
+    const cached = infoCache.get(box);
+    if (cached && cached.raw === raw) return cached.labels;
+    let labels = [];
+    try {
+      const info = raw ? JSON.parse(raw) : {};
+      labels = Object.keys(info).map(key => [key.toLowerCase(), String(info[key]).toLowerCase()]);
+    } catch (error) {
+      // A tile with unreadable info has no labels to match.
+    }
+    infoCache.set(box, { raw, labels });
+    return labels;
+  }
+
+  // Every term must match: words match the name or display name, an info
+  // label term needs that label (any value if none is given).
+  function boxMatchesSearch(box) {
+    return searchTerms.every(term => {
+      switch (term.field) {
+        case "name":
+          return (box.dataset.sortName || "").toLowerCase().includes(term.value) ||
+            (box.dataset.displayName || "").toLowerCase().includes(term.value);
+        case "id":
+          return box.id.toLowerCase().includes(term.value);
+        case "message":
+          return (box.dataset.message || "").toLowerCase().includes(term.value);
+        default:
+          return boxInfo(box).some(([key, value]) => key === term.key && value.includes(term.value));
+      }
+    });
+  }
+
+  function applySearchToBox(box) {
+    box.classList.toggle("search-miss", searchTerms.length > 0 && !boxMatchesSearch(box));
+  }
+
+  function setSearch(query) {
+    window.clearTimeout(searchTimer);
+    searchQuery = query;
+    searchTerms = parseSearch(query);
+    const grid = elements.boxesGrid;
+    if (grid) {
+      for (const box of grid.children) {
+        if (box.classList.contains("box")) applySearchToBox(box);
+      }
+    }
+    updateFilterIndicator();
+    closeFilteredDrawer();
+
+    // Keep the search in the address so a filtered screen can be bookmarked.
+    const url = new URL(window.location.href);
+    if (searchTerms.length > 0) {
+      url.searchParams.set("q", query.trim());
+    } else {
+      url.searchParams.delete("q");
+    }
+    if (url.href !== window.location.href) history.replaceState(history.state, "", url);
+    try {
+      sessionStorage.setItem(SEARCH_STORAGE_KEY, query);
+    } catch (error) {
+      // Searching still works when browser storage is unavailable.
+    }
+  }
+
+  function focusSearch() {
+    const input = document.getElementById("filter-search");
+    if (!input) return;
+    setFilterMenuOpen(true);
+    input.focus();
+    input.select();
+  }
+
   // Number of boxes of each status, shown on the filter chips.
   function updateFilterCounts() {
     const grid = elements.boxesGrid;
     if (!grid) return;
     const counts = {
-      green: grid.querySelectorAll(":scope > .box.green").length,
-      grey: grid.querySelectorAll(":scope > .box.grey").length,
-      amber: grid.querySelectorAll(":scope > .box.amber").length,
-      red: grid.querySelectorAll(":scope > .box.red, :scope > .box.noUpdate").length
+      green: grid.querySelectorAll(":scope > .box.green:not(.search-miss)").length,
+      grey: grid.querySelectorAll(":scope > .box.grey:not(.search-miss)").length,
+      amber: grid.querySelectorAll(":scope > .box.amber:not(.search-miss)").length,
+      red: grid.querySelectorAll(":scope > .box.red:not(.search-miss), :scope > .box.noUpdate:not(.search-miss)").length
     };
     Object.keys(counts).forEach(status => {
       const count = document.querySelector(`.filter-chip[data-status="${status}"] .filter-count`);
@@ -253,6 +359,40 @@ const Dashboard = (function() {
     }
     applyStatusFilters();
 
+    const searchInput = document.getElementById("filter-search");
+    if (searchInput) {
+      let initialSearch = new URLSearchParams(window.location.search).get("q");
+      if (initialSearch === null) {
+        try {
+          initialSearch = sessionStorage.getItem(SEARCH_STORAGE_KEY) || "";
+        } catch (error) {
+          initialSearch = "";
+        }
+      }
+      searchInput.value = initialSearch;
+      setSearch(initialSearch);
+
+      searchInput.addEventListener("input", () => {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(() => setSearch(searchInput.value), SEARCH_DEBOUNCE);
+      });
+      searchInput.addEventListener("keydown", event => {
+        if (event.key === "Escape" && searchInput.value !== "") {
+          // First Escape clears the search, the next closes the menu.
+          event.stopPropagation();
+          event.preventDefault();
+          searchInput.value = "";
+          setSearch("");
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          setSearch(searchInput.value);
+          setFilterMenuOpen(false);
+          const toggle = document.getElementById("filter-toggle");
+          if (toggle) toggle.focus();
+        }
+      });
+    }
+
     document.querySelectorAll(".filter-chip").forEach(button => {
       button.addEventListener("click", event => {
         const status = button.dataset.status;
@@ -297,6 +437,12 @@ const Dashboard = (function() {
       }
       if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.repeat ||
           event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
+
+      if (event.key === "/") {
+        event.preventDefault();
+        focusSearch();
+        return;
+      }
 
       const key = event.key.toLowerCase();
       const status = { g: "green", e: "grey", a: "amber", r: "red" }[key];
@@ -535,6 +681,11 @@ function clearDashboardBoxes() {
     if (!newBox) return;
 
     setBoxStat(newBox, box.stat);
+    // Set as properties so API supplied text is never parsed as HTML.
+    if (box.displayName) newBox.dataset.displayName = box.displayName;
+    newBox.dataset.message = box.lastMessage || "";
+    if (box.info && Object.keys(box.info).length > 0) newBox.dataset.info = JSON.stringify(box.info);
+    applySearchToBox(newBox);
 
     placeBoxInSizeOrder(newBox);
     if (pendingDrawerReopenId === box.id) {
@@ -602,6 +753,8 @@ function deleteBox(id) {
 
     if (targetBox) {
       changeAlertLevel(targetBox, event.status, event.lastMessage);
+      targetBox.dataset.message = event.lastMessage || "";
+      applySearchToBox(targetBox);
       closeFilteredDrawer();
     }
 

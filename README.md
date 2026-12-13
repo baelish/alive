@@ -33,6 +33,29 @@ settings; Latest update and Event log show only timing fields supplied with
 each request. See [drawer behaviour](docs/dashboard-drawer.md) for examples,
 the creation-history rationale, and verification notes.
 
+### Filtering
+
+The sliders button in the status bar opens the filter menu; press `/` to open
+it with the search box focused. Search and status filters combine, and the
+status counts only include boxes that match the search.
+
+| Search | Shows boxes whose |
+| --- | --- |
+| `ferret` | name or display name contains "ferret" |
+| `name:ferret` | name or display name contains "ferret" |
+| `id:db-` | ID contains "db-" |
+| `message:"disk full"` | latest message contains "disk full" |
+| `team:platform` | `team` info label contains "platform" |
+| `team:` | info has a `team` label |
+
+Matching ignores case, quotes group words, and every term must match. Info
+labels called `name`, `id` or `message` cannot be searched. The search is kept
+in the address (`/?q=team:platform`) so a filtered view can be bookmarked.
+Press Enter to close the menu, Escape to clear the search.
+
+Status shortcuts, when the search box is not focused: `G`, `E` (grey), `A`,
+`R` show one status, Shift adds or removes one, `L` shows all.
+
 ## Running
 
 ```bash

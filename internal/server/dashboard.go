@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -76,9 +77,12 @@ const generic = `
 	<div class='status-tools'>
 		<p class='lastUpdated'></p>
 		{{ if . }}<div class='filter-menu'>
-			<button type='button' id='filter-toggle' class='filter-toggle' aria-haspopup='true' aria-expanded='false' aria-controls='filter-popover' aria-label='Filter boxes by status' title='Filter boxes by status'><svg viewBox='0 0 24 24' aria-hidden='true'><line x1='21' y1='4' x2='14' y2='4'></line><line x1='10' y1='4' x2='3' y2='4'></line><line x1='21' y1='12' x2='12' y2='12'></line><line x1='8' y1='12' x2='3' y2='12'></line><line x1='21' y1='20' x2='16' y2='20'></line><line x1='12' y1='20' x2='3' y2='20'></line><line x1='14' y1='2' x2='14' y2='6'></line><line x1='8' y1='10' x2='8' y2='14'></line><line x1='16' y1='18' x2='16' y2='22'></line></svg><span class='filter-active-dot' aria-hidden='true'></span></button>
-			<div id='filter-popover' class='filter-popover' role='group' aria-label='Show boxes by status' hidden>
-				<p class='filter-heading'>Show</p>
+			<button type='button' id='filter-toggle' class='filter-toggle' aria-haspopup='true' aria-expanded='false' aria-controls='filter-popover' aria-label='Filter boxes' title='Filter boxes (/)' aria-keyshortcuts='/'><svg viewBox='0 0 24 24' aria-hidden='true'><line x1='21' y1='4' x2='14' y2='4'></line><line x1='10' y1='4' x2='3' y2='4'></line><line x1='21' y1='12' x2='12' y2='12'></line><line x1='8' y1='12' x2='3' y2='12'></line><line x1='21' y1='20' x2='16' y2='20'></line><line x1='12' y1='20' x2='3' y2='20'></line><line x1='14' y1='2' x2='14' y2='6'></line><line x1='8' y1='10' x2='8' y2='14'></line><line x1='16' y1='18' x2='16' y2='22'></line></svg><span class='filter-active-dot' aria-hidden='true'></span></button>
+			<div id='filter-popover' class='filter-popover' role='group' aria-label='Filter boxes' hidden>
+				<label class='filter-heading' for='filter-search'>Search</label>
+				<input type='search' id='filter-search' class='filter-search' placeholder='Name or team:platform' autocomplete='off' spellcheck='false' aria-describedby='filter-search-hint'>
+				<p id='filter-search-hint' class='filter-hint filter-search-hint'>Words match box names. Use <code>name:</code>, <code>id:</code>, <code>message:</code> or an info label such as <code>team:</code> to be specific. Quote "two words".</p>
+				<p class='filter-heading'>Status</p>
 				<div class='filter-chips'>
 					<button type='button' class='filter-chip' data-status='all' aria-pressed='true' aria-keyshortcuts='l' title='Show all boxes (L)'>All</button>
 					<button type='button' class='filter-chip' data-status='green' aria-pressed='false' aria-keyshortcuts='g' title='Show green boxes (G)'><span class='filter-dot' aria-hidden='true'></span>Green<span class='filter-count'></span></button>
@@ -101,7 +105,7 @@ const boxGrid = `
 {{ end }}
 
 {{ define "box" }}
-<div onclick='boxClick(this.id)' onmouseover='boxHover(this.dataset.sortName)' onmouseout='boxOut()' id='{{ .ID }}' data-sort-name='{{ .Name }}' class='{{ .Status }} {{ .Size }} box'>
+<div onclick='boxClick(this.id)' onmouseover='boxHover(this.dataset.sortName)' onmouseout='boxOut()' id='{{ .ID }}' data-sort-name='{{ .Name }}'{{ with .DisplayName }} data-display-name='{{ . }}'{{ end }} data-message='{{ .LastMessage }}'{{ with .Info }} data-info='{{ InfoJSON . }}'{{ end }} class='{{ .Status }} {{ .Size }} box'>
     <p class='title'>{{ if .DisplayName }}{{ .DisplayName }}{{ else }}{{ .Name }}{{ end }}</p>
 	<div class='stat'><span class='stat-value'>{{ .Stat }}</span></div>
     <p class='maxTBU'>{{ .MaxTBU }}</p>
@@ -175,7 +179,17 @@ func templateFuncMap() template.FuncMap {
 	return template.FuncMap{
 		"EventStatus": eventStatusFunc,
 		"ToUpper":     strings.ToUpper,
+		"InfoJSON":    infoJSONFunc,
 	}
+}
+
+// infoJSONFunc encodes a box's info labels for the dashboard's search filter.
+func infoJSONFunc(info *map[string]string) (string, error) {
+	if info == nil {
+		return "", nil
+	}
+	b, err := json.Marshal(*info)
+	return string(b), err
 }
 
 // eventStatusFunc converts status to display string
