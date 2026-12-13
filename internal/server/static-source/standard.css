@@ -512,6 +512,146 @@ label.filter-heading {
     margin: 6px 0 14px;
 }
 
+.shortcuts-open {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    font-family: inherit;
+    font-size: 12px;
+    gap: 6px;
+    justify-content: space-between;
+    margin: 12px -12px -12px;
+    padding: 10px 12px;
+    width: calc(100% + 24px);
+}
+
+.shortcuts-open:hover {
+    color: var(--text-primary);
+}
+
+.shortcuts-open:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: -2px;
+}
+
+kbd {
+    background: var(--surface-white);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: var(--text-primary);
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1;
+    min-width: 1.6em;
+    padding: 3px 5px;
+    text-align: center;
+}
+
+/* keyboard shortcuts help (opened with ?) */
+/* The look lives on the dialog itself: a modal dialog scrolls (overflow: auto),
+   which would clip a shadow drawn by its contents to a square. */
+.shortcuts-help {
+    background: var(--surface-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(15, 23, 42, 0.25);
+    max-height: calc(100vh - 32px);
+    max-width: calc(100vw - 32px);
+    padding: 0;
+    width: 500px;
+}
+
+.shortcuts-help::backdrop {
+    background: rgba(15, 23, 42, 0.35);
+}
+
+.shortcuts-panel {
+    color: var(--text-primary);
+    padding: 16px 20px 20px;
+    text-align: left;
+}
+
+.shortcuts-header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.shortcuts-header h2 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.shortcuts-close {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    height: 30px;
+    justify-content: center;
+    padding: 0;
+    width: 30px;
+}
+
+.shortcuts-close:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--text-primary);
+}
+
+.shortcuts-close svg {
+    fill: none;
+    height: 18px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+    width: 18px;
+}
+
+.shortcuts-help h3 {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin: 16px 0 6px;
+    text-transform: uppercase;
+}
+
+.shortcuts-list {
+    margin: 0;
+}
+
+.shortcuts-list > div {
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    font-size: 14px;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 7px 0;
+}
+
+.shortcuts-list > div:last-child {
+    border-bottom: 0;
+}
+
+.shortcuts-list dt {
+    order: 2;
+    white-space: nowrap;
+}
+
+.shortcuts-list dd {
+    margin: 0;
+}
+
 .filter-search-hint code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;

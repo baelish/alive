@@ -291,6 +291,22 @@ const Dashboard = (function() {
     }
   }
 
+  function shortcutsHelp() {
+    return document.getElementById("shortcuts-help");
+  }
+
+  function shortcutsHelpOpen() {
+    const help = shortcutsHelp();
+    return help !== null && help.open;
+  }
+
+  function openShortcutsHelp() {
+    const help = shortcutsHelp();
+    if (!help || help.open) return;
+    setFilterMenuOpen(false);
+    help.showModal();
+  }
+
   function focusSearch() {
     const input = document.getElementById("filter-search");
     if (!input) return;
@@ -426,7 +442,26 @@ const Dashboard = (function() {
       }).observe(elements.boxesGrid, { childList: true, subtree: true, attributeFilter: ["class"] });
     }
 
+    const help = shortcutsHelp();
+    if (help) {
+      const opener = document.getElementById("shortcuts-open");
+      if (opener) opener.addEventListener("click", openShortcutsHelp);
+      help.querySelector(".shortcuts-close").addEventListener("click", () => help.close());
+      // A click on the backdrop lands on the dialog itself, outside its panel.
+      help.addEventListener("click", event => {
+        if (event.target === help) help.close();
+      });
+    }
+
     document.addEventListener("keydown", event => {
+      // While the help is open only ? (and the dialog's own Escape) do anything.
+      if (shortcutsHelpOpen()) {
+        if (event.key === "?") {
+          event.preventDefault();
+          shortcutsHelp().close();
+        }
+        return;
+      }
       if (event.key === "Escape") {
         if (filterMenuOpen()) {
           setFilterMenuOpen(false);
@@ -438,6 +473,11 @@ const Dashboard = (function() {
       if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.repeat ||
           event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
 
+      if (event.key === "?") {
+        event.preventDefault();
+        openShortcutsHelp();
+        return;
+      }
       if (event.key === "/") {
         event.preventDefault();
         focusSearch();
@@ -450,6 +490,11 @@ const Dashboard = (function() {
         selectStatusFilter(status, event.shiftKey);
       } else if (key === "l") {
         showAllStatuses();
+      } else if (key === "c") {
+        showAllStatuses();
+        const input = document.getElementById("filter-search");
+        if (input) input.value = "";
+        setSearch("");
       } else {
         return;
       }
