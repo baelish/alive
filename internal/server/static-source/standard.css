@@ -64,6 +64,80 @@
   --status-bar-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
   --status-live: #10B981;
   --status-stale: #D11A4F;
+
+  /* =========================================================
+     THEMEABLE DETAILS
+     ========================================================= */
+  --surface-bar: rgba(255, 255, 255, 0.92);
+  --hover-tint: rgba(15, 23, 42, 0.06);
+  --chip-pressed: rgba(24, 49, 83, 0.07);
+  --dialog-backdrop: rgba(15, 23, 42, 0.35);
+  --link-color: #000000;
+  --event-neutral: #616161;
+  --selected-border: #000000;
+  --switch-on: #183153;
+  --switch-knob: #FFFFFF;
+  --page-accent-lightness: 90%;
+  --page-accent-saturation: 35%;
+
+  color-scheme: light;
+}
+
+/* Dark theme: used when the browser prefers dark (unless light was chosen
+   in the display menu) or when dark was chosen. Without a browser
+   preference the light theme above applies. Status colours are unchanged. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page-bg: #0E1624;
+    --card-bg: #172234;
+    --surface-white: #1D2A3F;
+    --border: #2C3B52;
+    --border-soft: #26344A;
+    --text-primary: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --text-muted: #7A8BA5;
+    --status-bar-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --surface-bar: rgba(23, 34, 52, 0.92);
+    --hover-tint: rgba(255, 255, 255, 0.08);
+    --chip-pressed: rgba(226, 232, 240, 0.12);
+    --dialog-backdrop: rgba(0, 0, 0, 0.6);
+    --link-color: #E2E8F0;
+    --event-neutral: #94A3B8;
+    --selected-border: #FFFFFF;
+    --switch-on: #60A5FA;
+    --page-accent-lightness: 13%;
+    --page-accent-saturation: 30%;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page-bg: #0E1624;
+  --card-bg: #172234;
+  --surface-white: #1D2A3F;
+  --border: #2C3B52;
+  --border-soft: #26344A;
+  --text-primary: #E2E8F0;
+  --text-secondary: #94A3B8;
+  --text-muted: #7A8BA5;
+  --status-bar-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --surface-bar: rgba(23, 34, 52, 0.92);
+  --hover-tint: rgba(255, 255, 255, 0.08);
+  --chip-pressed: rgba(226, 232, 240, 0.12);
+  --dialog-backdrop: rgba(0, 0, 0, 0.6);
+  --link-color: #E2E8F0;
+  --event-neutral: #94A3B8;
+  --selected-border: #FFFFFF;
+  --switch-on: #60A5FA;
+  --page-accent-lightness: 13%;
+  --page-accent-saturation: 30%;
+  color-scheme: dark;
+}
+
+/* Clicking "Live" tints the page: the script sets the hue, the theme the
+   lightness. */
+:root.page-accent {
+  --page-bg: hsl(var(--page-accent-hue) var(--page-accent-saturation) var(--page-accent-lightness));
 }
 
 /* setting default font family */
@@ -226,7 +300,7 @@ div#status-bar .title {
 
 div#status-bar {
     align-items: center;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--surface-bar);
     border: 1px solid var(--border-soft);
     border-radius: var(--status-bar-radius);
     box-shadow: var(--status-bar-shadow);
@@ -379,7 +453,7 @@ div#status-bar {
 .filter-toggle:hover,
 .filter-toggle[aria-expanded="true"],
 .filter-toggle.filtering {
-    background: rgba(15, 23, 42, 0.06);
+    background: var(--hover-tint);
     color: var(--text-primary);
 }
 
@@ -462,7 +536,7 @@ div#status-bar {
 }
 
 .filter-chip[aria-pressed="true"] {
-    background: rgba(24, 49, 83, 0.07);
+    background: var(--chip-pressed);
     border-color: var(--text-primary);
     font-weight: 600;
 }
@@ -559,6 +633,13 @@ kbd {
     text-align: center;
 }
 
+/* keys mentioned in running text sit on the line */
+.filter-hint kbd {
+    font-size: 10px;
+    min-width: 1.4em;
+    padding: 1px 4px;
+}
+
 /* keyboard shortcuts help (opened with ?) */
 /* The look lives on the dialog itself: a modal dialog scrolls (overflow: auto),
    which would clip a shadow drawn by its contents to a square. */
@@ -574,7 +655,7 @@ kbd {
 }
 
 .shortcuts-help::backdrop {
-    background: rgba(15, 23, 42, 0.35);
+    background: var(--dialog-backdrop);
 }
 
 .shortcuts-panel {
@@ -609,7 +690,7 @@ kbd {
 }
 
 .shortcuts-close:hover {
-    background: rgba(15, 23, 42, 0.06);
+    background: var(--hover-tint);
     color: var(--text-primary);
 }
 
@@ -682,7 +763,7 @@ kbd {
 }
 
 .setting-switch input::after {
-    background: var(--surface-white);
+    background: var(--switch-knob);
     border-radius: 50%;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
     content: "";
@@ -695,7 +776,7 @@ kbd {
 }
 
 .setting-switch input:checked {
-    background: var(--text-primary);
+    background: var(--switch-on);
 }
 
 .setting-switch input:checked::after {
@@ -705,6 +786,25 @@ kbd {
 .setting-switch input:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
+}
+
+.setting-row {
+    align-items: center;
+    display: flex;
+    font-size: 14px;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.setting-row .filter-chips {
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+
+.setting-row .filter-chip {
+    height: 26px;
+    padding: 0 9px;
 }
 
 .filter-search-hint code {
@@ -1061,7 +1161,7 @@ body.drawer-open #big-box {
 
 .box.selected {
     background: var(--status-main);
-    border: 2px solid #000000;
+    border: 2px solid var(--selected-border);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     color: #FFFFFF;
     z-index: 2;
@@ -1093,7 +1193,7 @@ body.drawer-open #big-box {
 }
 
 .filled-boxes #boxes-grid > .box.selected {
-    border-color: #000000;
+    border-color: var(--selected-border);
 }
 
 /* Coloured boxes also fill the status bar with its own status: green while
@@ -1245,7 +1345,7 @@ body.drawer-open #big-box {
 }
 
 .drawer-section {
-    background: #FFFFFF;
+    background: var(--surface-white);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -1270,7 +1370,7 @@ body.drawer-open #big-box {
 
 /* Latest update section styling */
 .drawer-latest-update {
-    background: #FFFFFF;
+    background: var(--surface-white);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -1293,7 +1393,7 @@ body.drawer-open #big-box {
     margin-top: 12px;
 }
 .drawer-events {
-    background: #FFFFFF;
+    background: var(--surface-white);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -1313,7 +1413,7 @@ body.drawer-open #big-box {
 
 /* Drawer tabs */
 .drawer-tabs {
-    background: #FFFFFF;
+    background: var(--surface-white);
     border-bottom: 2px solid var(--border);
     display: flex;
     flex: 0 0 auto;
@@ -1367,20 +1467,20 @@ body.drawer-open #big-box {
 
 #drawer-content a {
     align-items: center;
-    color: #000000;
+    color: var(--link-color);
     display: inline-flex;
     gap: 6px;
     overflow-wrap: anywhere;
 }
 
-#drawer-content a:visited { color: #000000; }
+#drawer-content a:visited { color: var(--link-color); }
 #drawer-content a:hover, #drawer-content a:focus { color: var(--text-primary); text-decoration: underline; }
 
 .external-link-icon {
     fill: none;
     flex: 0 0 16px;
     height: 16px;
-    stroke: #000000;
+    stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2;
@@ -1427,7 +1527,7 @@ body.drawer-open #big-box {
 .event-log-card {
     background: var(--card-bg) !important;
     border: 1px solid var(--border);
-    border-left: 5px solid #616161;
+    border-left: 5px solid var(--event-neutral);
     border-radius: 6px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     color: var(--text-primary);

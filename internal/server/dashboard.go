@@ -65,12 +65,17 @@ const generic = `
 {{ define "head" }}
 <head>
   <script>
-    /* Apply the box style before the first paint: ?boxes= wins, then the
-       choice saved in this browser (see the display menu). */
+    /* Apply display settings before the first paint: ?boxes= and ?theme=
+       win, then the choices saved in this browser (see the display menu).
+       With no theme chosen the browser's preference decides (light if none). */
     try {
-      var boxes = new URLSearchParams(location.search).get('boxes');
+      var params = new URLSearchParams(location.search);
+      var boxes = params.get('boxes');
       if (boxes !== 'filled' && boxes !== 'plain') boxes = localStorage.getItem('alive.boxStyle');
       if (boxes === 'filled') document.documentElement.classList.add('filled-boxes');
+      var theme = params.get('theme');
+      if (theme !== 'auto' && theme !== 'light' && theme !== 'dark') theme = localStorage.getItem('alive.theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
     } catch (e) {}
   </script>
   <link rel='stylesheet' type='text/css' href='/static/standard.css'/>
@@ -90,8 +95,13 @@ const generic = `
 			<button type='button' id='display-toggle' class='filter-toggle' aria-haspopup='true' aria-expanded='false' aria-controls='display-popover' aria-label='Display settings' title='Display settings (s)' aria-keyshortcuts='s'><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='3'></circle><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'></path></svg></button>
 			<div id='display-popover' class='filter-popover' role='group' aria-label='Display settings' hidden>
 				<p class='filter-heading'>Display</p>
+				<div class='setting-row'><span id='theme-label'>Theme</span><div class='filter-chips' role='group' aria-labelledby='theme-label'>
+					<button type='button' class='filter-chip theme-choice' data-theme-choice='auto' aria-pressed='true' title='Follow the browser (light if it has no preference)'>Auto</button>
+					<button type='button' class='filter-chip theme-choice' data-theme-choice='light' aria-pressed='false'>Light</button>
+					<button type='button' class='filter-chip theme-choice' data-theme-choice='dark' aria-pressed='false'>Dark</button>
+				</div></div>
 				<label class='setting-switch'><span>Coloured boxes</span><input type='checkbox' role='switch' id='filled-boxes' aria-keyshortcuts='c'></label>
-				<p class='filter-hint'>Fill each box with its status colour. Saved in this browser only. Press <kbd>c</kbd> while this menu is open to switch.</p>
+				<p class='filter-hint'>Fill each box with its status colour. Settings are saved in this browser only. With this menu open, <kbd>t</kbd> changes the theme and <kbd>c</kbd> switches coloured boxes.</p>
 			</div>
 		</div>
 		<div id='filter-menu' class='filter-menu'>
@@ -135,6 +145,7 @@ const generic = `
 				<h3>Display</h3>
 				<dl class='shortcuts-list'>
 					<div><dt><kbd>s</kbd></dt><dd>Open or close display settings</dd></div>
+					<div><dt><kbd>s</kbd> then <kbd>t</kbd></dt><dd>Change theme (auto, light, dark)</dd></div>
 					<div><dt><kbd>s</kbd> then <kbd>c</kbd></dt><dd>Switch coloured boxes on or off</dd></div>
 				</dl>
 				<h3>General</h3>

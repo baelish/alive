@@ -61,6 +61,12 @@ of the filter menu) for a list of every shortcut.
 ### Display settings
 
 The cog button in the status bar (or `s`) opens display settings.
+
+**Theme** is Auto, Light or Dark. Auto follows the browser's or system's
+dark mode preference, and is light when there is none; Light or Dark override
+it. Add `?theme=light`, `?theme=dark` or `?theme=auto` to the address to
+override the saved choice.
+
 **Coloured boxes** fills each box with its status colour instead of only the
 bar at the top, and the status bar with its connection state (green while
 live, red when disconnected).
@@ -68,8 +74,8 @@ The choice is saved in the browser's local storage (no cookie, and nothing is
 sent to the server), so it lasts across visits on that browser. To set it for
 a shared screen without touching its storage, add `?boxes=filled` or
 `?boxes=plain` to the address; that overrides the saved choice. With the menu
-open, `c` switches coloured boxes on or off (`s` then `c`); with it closed, `c`
-clears the filters.
+open, `t` changes the theme (`s` then `t`) and `c` switches coloured boxes on
+or off (`s` then `c`); with it closed, `c` clears the filters.
 
 ## Running
 
