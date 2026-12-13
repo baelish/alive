@@ -11,6 +11,9 @@ const Dashboard = (function() {
   const STATUS_FILTER_STORAGE_KEY = "alive.statusFilters";
   const statusFilters = { green: true, grey: true, amber: true, red: true };
   const SEARCH_STORAGE_KEY = "alive.search";
+  // Read before the first paint by the inline script in the page head.
+  const BOX_STYLE_STORAGE_KEY = "alive.boxStyle";
+  const STATUS_MENUS = ["display", "filter"];
   const SEARCH_DEBOUNCE = 120;
   // Search fields that are not info labels; any other "key:" is an info label.
   const SEARCH_FIELDS = ["name", "id", "message"];
@@ -303,7 +306,7 @@ const Dashboard = (function() {
   function openShortcutsHelp() {
     const help = shortcutsHelp();
     if (!help || help.open) return;
-    setFilterMenuOpen(false);
+    closeMenus();
     help.showModal();
   }
 
@@ -331,17 +334,55 @@ const Dashboard = (function() {
     });
   }
 
-  function setFilterMenuOpen(open) {
-    const toggle = document.getElementById("filter-toggle");
-    const popover = document.getElementById("filter-popover");
+  // The status bar menus (display and filter); opening one closes the other.
+  function setMenuOpen(name, open) {
+    const toggle = document.getElementById(`${name}-toggle`);
+    const popover = document.getElementById(`${name}-popover`);
     if (!toggle || !popover) return;
+    if (open) STATUS_MENUS.filter(other => other !== name).forEach(other => setMenuOpen(other, false));
     popover.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
   }
 
-  function filterMenuOpen() {
-    const popover = document.getElementById("filter-popover");
+  function menuOpen(name) {
+    const popover = document.getElementById(`${name}-popover`);
     return popover !== null && !popover.hidden;
+  }
+
+  function setFilterMenuOpen(open) {
+    setMenuOpen("filter", open);
+  }
+
+  // Close any open menu; true if one was open.
+  function closeMenus() {
+    const open = STATUS_MENUS.filter(menuOpen);
+    open.forEach(name => setMenuOpen(name, false));
+    return open.length > 0;
+  }
+
+  // s opens the display menu with the switch focused (so Space also flips it).
+  function toggleDisplayMenu() {
+    const open = !menuOpen("display");
+    setMenuOpen("display", open);
+    const filledBoxes = document.getElementById("filled-boxes");
+    if (open && filledBoxes) filledBoxes.focus();
+  }
+
+  // Coloured boxes: fill each tile with its status colour. Saved in this
+  // browser; a ?boxes=filled or ?boxes=plain address overrides it.
+  function setFilledBoxes(filled) {
+    const style = filled ? "filled" : "plain";
+    document.documentElement.classList.toggle("filled-boxes", filled);
+    try {
+      localStorage.setItem(BOX_STYLE_STORAGE_KEY, style);
+    } catch (error) {
+      // The choice still applies until the page is reloaded.
+    }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("boxes")) {
+      url.searchParams.set("boxes", style);
+      history.replaceState(history.state, "", url);
+    }
   }
 
   function closeFilteredDrawer() {
@@ -421,12 +462,20 @@ const Dashboard = (function() {
       });
     });
 
-    const filterToggle = document.getElementById("filter-toggle");
-    if (filterToggle) {
-      filterToggle.addEventListener("click", () => setFilterMenuOpen(!filterMenuOpen()));
-      document.addEventListener("click", event => {
-        if (filterMenuOpen() && !event.target.closest(".filter-menu")) setFilterMenuOpen(false);
+    STATUS_MENUS.forEach(name => {
+      const toggle = document.getElementById(`${name}-toggle`);
+      if (toggle) toggle.addEventListener("click", () => setMenuOpen(name, !menuOpen(name)));
+    });
+    document.addEventListener("click", event => {
+      STATUS_MENUS.forEach(name => {
+        if (menuOpen(name) && !event.target.closest(`#${name}-menu`)) setMenuOpen(name, false);
       });
+    });
+
+    const filledBoxes = document.getElementById("filled-boxes");
+    if (filledBoxes) {
+      filledBoxes.checked = document.documentElement.classList.contains("filled-boxes");
+      filledBoxes.addEventListener("change", () => setFilledBoxes(filledBoxes.checked));
     }
 
     updateFilterCounts();
@@ -463,15 +512,13 @@ const Dashboard = (function() {
         return;
       }
       if (event.key === "Escape") {
-        if (filterMenuOpen()) {
-          setFilterMenuOpen(false);
-          return;
-        }
+        if (closeMenus()) return;
         closeDrawer();
         return;
       }
       if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.repeat ||
-          event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
+          event.target.matches("input:not([type=checkbox]):not([type=radio]), textarea, select") ||
+          event.target.isContentEditable) return;
 
       if (event.key === "?") {
         event.preventDefault();
@@ -488,6 +535,16 @@ const Dashboard = (function() {
       const status = { g: "green", e: "grey", a: "amber", r: "red" }[key];
       if (status) {
         selectStatusFilter(status, event.shiftKey);
+      } else if (key === "s") {
+        event.preventDefault();
+        toggleDisplayMenu();
+        return;
+      } else if (key === "c" && menuOpen("display")) {
+        // In the display menu c switches coloured boxes; elsewhere it clears filters.
+        event.preventDefault();
+        const filledBoxes = document.getElementById("filled-boxes");
+        if (filledBoxes) filledBoxes.click();
+        return;
       } else if (key === "l") {
         showAllStatuses();
       } else if (key === "c") {
