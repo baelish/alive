@@ -153,6 +153,21 @@ alive --run-demo
 
 Starts with example boxes pre-populated, using a temporary directory — no setup required.
 
+## Releases
+
+Start a release from **Actions → Release → Run workflow** on `master` and enter a
+version such as `v1.2.3`. The workflow creates the tag, builds Linux, macOS, and
+Windows archives for amd64 and arm64, generates SHA256 checksums, and prepares a
+draft GitHub Release. Review and publish the draft when it is ready. See the
+[release guide](docs/releases.md) for the full process and recovery details.
+
+This phase publishes GitHub release artifacts only; container registry
+publishing is not configured yet. The existing `create-new-version` script
+remains available for the current Docker image release process.
+
+Every pull request also runs zizmor against the GitHub Actions workflows and
+Gitleaks against the repository history.
+
 ## API
 
 See the [API reference](docs/api.md) for endpoint behavior, schemas, response
