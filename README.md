@@ -161,9 +161,9 @@ Windows archives for amd64 and arm64, generates SHA256 checksums, and prepares a
 draft GitHub Release. Review and publish the draft when it is ready. See the
 [release guide](docs/releases.md) for the full process and recovery details.
 
-This phase publishes GitHub release artifacts only; container registry
-publishing is not configured yet. The existing `create-new-version` script
-remains available for the current Docker image release process.
+Publishing the release builds container images for amd64 and arm64 and pushes
+them to Docker Hub (`baelish/alive`) and GHCR (`ghcr.io/baelish/alive`), tagged
+`v1.2.3`, `1.2.3`, `1.2` and `latest`.
 
 Every pull request also runs zizmor against the GitHub Actions workflows and
 Gitleaks against the repository history.
