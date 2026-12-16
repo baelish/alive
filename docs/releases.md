@@ -24,18 +24,46 @@ draft until step 5. If a run fails after creating the tag, rerun the same
 workflow from `master` with the same tag. It can continue when that tag already
 points to the same commit; it stops if the tag points elsewhere.
 
-The workflow currently publishes GitHub release artifacts only. Docker Hub and
-GHCR publishing are not part of this phase.
+## Container images
 
-## Existing Docker script
+Publishing the release (step 5) starts the **Container images** workflow. It
+checks out the release tag, builds images for `linux/amd64` and `linux/arm64`,
+and pushes them to Docker Hub as `baelish/alive` and to GHCR as
+`ghcr.io/baelish/alive`, with these tags:
 
-`create-new-version` remains the manual Docker image workflow. It requires a
+- `v1.2.3`, the release tag, matching the names of earlier images
+- `1.2.3` and `1.2`
+- `latest`, unless the release is marked as a pre-release
+
+The job runs in the `release` environment, which holds a variable
+`DOCKERHUB_USERNAME` and a secret `DOCKERHUB_TOKEN`: a Docker Hub access token
+with read and write access, from Docker Hub's **Account settings → Personal
+access tokens**. Set the environment's deployment branches and tags to
+**Selected branches and tags** with branch `master` (manual runs) and tag `v*`
+(published releases); with **Protected branches only**, runs started by
+publishing a release are refused. Adding yourself as a required reviewer
+makes each image build wait for your approval before it can use the token.
+
+GHCR uses the workflow's own token, so the environment does not gate it: any
+workflow in this repository could push to `ghcr.io/baelish/alive`. Keep write
+access to the repository limited to people you trust.
+
+To build images for a release that already exists, or to retry a failed run,
+open **Actions → Container images → Run workflow** and enter the tag. Tick
+**latest** only if that release should become `latest`.
+
+The first push to GHCR creates the package as private. To let anyone pull it,
+open the package on GitHub, then **Package settings → Change visibility →
+Public**.
+
+## Docker script
+
+`create-new-version` still builds and pushes images by hand. It requires a
 running Docker daemon, checks that the working tree has no tracked or untracked
 changes, and normally requires `master` to match `origin/master`. Its `--patch`
 option allows releases from another branch. With `--git-tag`, it creates and
 pushes the requested tag; `--push` publishes the image to Docker Hub, and
 `--additional-tag` adds extra local or pushed image tags.
 
-Use the GitHub Actions workflow for GitHub binary releases. The script remains
-for the existing Docker image process until container publishing is moved into
-the automated release pipeline.
+Releases no longer need it: publishing a GitHub release builds and pushes the
+images. Keep it for local builds or one-off images.
