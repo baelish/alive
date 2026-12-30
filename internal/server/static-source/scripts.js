@@ -1276,6 +1276,8 @@ function changeAlertLevel(target, status, message) {
   }
   target.classList.remove("amber", "green", "grey", "noUpdate", "red");
   target.classList.add(status);
+  const statusCell = target.querySelector(".info-status");
+  if (statusCell) statusCell.textContent = status;
   let tileMessage = target.getElementsByClassName("message")[0];
   if (tileMessage !== undefined) {
     tileMessage.textContent = message;

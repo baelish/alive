@@ -226,7 +226,7 @@ const boxInfo = `
   {{ if .DisplayName }}<tr><th>Display name:</th><td>{{ .DisplayName }}</td></tr>{{ end }}
   {{ if .Description }}<tr><th>Description:</th><td>{{ .Description }}</td></tr>{{ end }}
   <tr><th>ID:</th><td>{{ .ID }}</td></tr>
-  <tr><th>Status:</th><td>{{ .Status }}</td></tr>
+  <tr><th>Status:</th><td class="info-status">{{ .Status }}</td></tr>
   <tr><th>Size:</th><td>{{ .Size }}</td></tr>
   <tr class="info-stat" {{ if not .Stat }}style="display: none;"{{ end }}><th>Stat:</th><td class="info-stat-value">{{ .Stat }}</td></tr>
   {{ if .Info }}<tr><th>Info:</th><td><table>{{ range $key, $value := .Info }}<tr><th>{{ $key }}:</th><td>{{ $value }}</td></tr>{{ end }}</table></td></tr>{{ end }}
